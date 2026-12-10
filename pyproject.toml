@@ -11,7 +11,7 @@ license = "MIT"
 dependencies = [
   "fastapi>=0.115,<1", "uvicorn>=0.30,<1", "pydantic>=2,<3",
   "pyvips[binary]>=3,<4", "rawpy>=0.25,<1", "numpy>=2,<3",
-  "pillow>=11,<13", "opencv-python-headless>=4.11,<5",
+  "pillow>=11,<14", "opencv-python-headless>=4.11,<5",
   "onnxruntime>=1.20,<2", "httpx>=0.28,<1", "watchdog>=6,<7",
   "scipy>=1.14,<2", "python-multipart>=0.0.20",
   "transformers>=4.48,<5", "torch>=2.6,<3", "ftfy>=6,<7", "argon2-cffi>=23,<26", "reportlab>=4,<5",
