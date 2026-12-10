@@ -44,7 +44,7 @@ regex==2026.9.29
 requests==2.34.2
 safetensors==0.8.0
 scipy==1.18.1
-setuptools==84.0.0
+setuptools==84.1.0
 starlette==1.8.0
 sympy==1.14.0
 tokenizers==0.22.2
