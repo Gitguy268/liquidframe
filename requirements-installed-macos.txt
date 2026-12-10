@@ -6,7 +6,7 @@ cffi==2.1.1
 charset-normalizer==3.5.2
 click==8.5.0
 fastapi==0.143.1
-filelock==4.1.2
+filelock==4.3.0
 flatbuffers==25.12.19
 fsspec==2026.9.0
 ftfy==6.3.1
