@@ -4,9 +4,7 @@ A local photo and media library with a neutral Photos-style interface, Aiko icon
 
 **Development preview, version 0.2.0.** See [FEATURE-STATUS.md](FEATURE-STATUS.md) for implemented features, verification, and remaining work. This project does not claim the complete behavior of Apple Photos, darktable, or PhotoPrism.
 
-<!-- live-links -->
 **Project page:** [gitguy268.github.io/liquidframe](https://gitguy268.github.io/liquidframe/) · [liquidframe.vercel.app](https://liquidframe.vercel.app)
-<!-- /live-links -->
 
 ## Install with Homebrew
 
@@ -18,7 +16,6 @@ liquidframe          # opens http://127.0.0.1:4320/
 
 The install downloads the Python and npm packages it needs (about 1 GB, PyTorch included). Your library is kept in `~/Library/Application Support/LiquidFrame` on macOS and `~/.local/share/liquidframe` on Linux, so upgrades don't touch it. `LIQUIDFRAME_STATE` and `LIQUIDFRAME_DATA` change those folders.
 
-<!-- run-steps:start -->
 ## Run it locally, step by step
 
 1. **Install [Python](https://www.python.org/downloads/) 3.11** or newer and [Node.js](https://nodejs.org) 22 or newer.
@@ -41,7 +38,6 @@ The install downloads the Python and npm packages it needs (about 1 GB, PyTorch 
 4. **Start it** with `start.command` on macOS, `start.cmd` on Windows or `./start.sh` on Linux.
 
 5. **Open <http://127.0.0.1:4320/>** if it doesn't open by itself. Connect a folder of photos to begin.
-<!-- run-steps:end -->
 
 ## Start
 
