@@ -1,5 +1,7 @@
 name: Local app checks
 on: [push, pull_request]
+permissions:
+  contents: read
 jobs:
   verify:
     strategy:
