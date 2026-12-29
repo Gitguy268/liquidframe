@@ -18,7 +18,7 @@ The install downloads the Python and npm packages it needs (about 1 GB, PyTorch 
 
 ## Run it locally, step by step
 
-1. **Install [Python](https://www.python.org/downloads/) 3.11** or newer and [Node.js](https://nodejs.org) 22 or newer.
+1. **Install [Python](https://www.python.org/downloads/) 3.11 to 3.14** and [Node.js](https://nodejs.org) 22 or newer.
 
 2. **Get the code:**
 
@@ -47,7 +47,7 @@ Connect a folder or paste its path. Subfolders are indexed and originals are ref
 
 ## Install on another computer
 
-Requirements: 64-bit Python 3.11 or newer, Node.js 22 LTS or newer for building, and a current desktop browser. Use a supported Python version with available native dependency wheels. Python 3.13 is used by CI and this Mac.
+Requirements: 64-bit Python 3.11 to 3.14, Node.js 22 LTS or newer for building, and a current desktop browser. Use a supported Python version with available native dependency wheels. Python 3.13 is used by CI and this Mac.
 
 ```sh
 python3 scripts/setup.py
@@ -77,8 +77,10 @@ It exposes only implemented runtime capabilities. PhotoKit authorization require
 
 - Multiple libraries and connected folders; virtualized browsing, Years/Months/All Photos, saved sorting and navigation, search, ratings, flags, keywords, favorites, nested album folders, smart albums, and server-side large selections.
 - A separate viewer with comparison, filmstrip, zoom, pan, source-component selection, and an information panel. Manual face boxes and reviewable people/pet suggestions stay local.
+- **Find people & pets** also notes the apparent expression and closed eyes of each face, for smart albums, and uses the sharpest face as a person's cover. The expression is a guess: the model was right for 62.6% of the FER+ test faces.
+- **Blur faces** in the editor's Retouch panel. It can miss a face, so check the photo before sharing.
 - Reversible photo recipes: lighting/color, curves/levels, selective color, black and white, crop/straighten/rotation/perspective, sharpening/denoise/vignette, clone/red-eye/blur/pixelation, and presets. RAW development uses LibRaw, with optional isolated darktable XMP processing.
-- Local background removal (BiRefNet Lite), cleanup (LaMa), and restoration/upscaling (Real-ESRGAN). Optional CLIP search, YuNet/SFace people, Tesseract OCR, and DETR/DINOv2 pet suggestions. Models download on demand from pinned URLs and are checked by SHA-256.
+- Local background removal (BiRefNet Lite), cleanup (LaMa), and restoration/upscaling (Real-ESRGAN). Optional CLIP search, YuNet/SFace people, face details (HSEmotion, eDifFIQA and FaceAttribNet through [UniFace](https://github.com/yakhyo/uniface)), Tesseract OCR, and DETR/DINOv2 pet suggestions. Models download on demand from pinned URLs and are checked by SHA-256.
 - Local video playback/proxies, frame previews, trimming, constant playback speed, adjustments, crop, poster selection, and MP4 export. Verified Live Photo identifiers and RAW+JPEG pairs create stacks. Effects include Loop, Bounce, and Long Exposure.
 - Offline Natural Earth map/city search, local curation, slideshow projects and playback, rendered slideshow video, and PDF/contact-sheet printing.
 

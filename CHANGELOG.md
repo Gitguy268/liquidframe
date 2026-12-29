@@ -2,6 +2,10 @@
 
 ## Unreleased — 2026-10-17
 
+- Add the optional Face details model pack (81 MB): apparent expression, closed eyes and face quality, through UniFace. Smart albums can filter on Expression and Eyes, and a person's cover is now the best visible face unless you chose one. People groups and names do not change.
+- Add Blur faces to Retouch, with a strength that follows the size of each face.
+- Fix clone and pixelate retouch, which failed on larger JPEG photos, and retouch that slowed down sharply with every blur or pixelate stroke.
+- Replace `opencv-python-headless` with `opencv-python`, which UniFace needs. Setup removes the old one. Python 3.15 is not supported yet.
 - Add the separately licensed Ente Photobook companion to Projects, with a library-selection handoff, edited PNG copies, browser persistence, cropping/captions/layouts, preview and PDF/PNG exports.
 - Serve all companion assets locally, disable cloud import, retain its license and offer corresponding source. Reject hidden items, trash and videos at both import boundaries.
 

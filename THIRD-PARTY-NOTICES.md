@@ -17,6 +17,8 @@ LiquidFrame's project-owned code is MIT. Dependency code, native libraries, mode
 - LaMa ONNX from Carve: Apache-2.0, original model by advimman/lama. The 512×512 FP32 export uses opset 17.
 - CLIP ViT-B/32: original OpenAI model and code MIT; quantized ONNX conversion by Xenova. Model revision and hashes are pinned in the manifest.
 - YuNet: MIT; SFace: Apache-2.0, as declared by their OpenCV Zoo model directory licenses. Model versions and hashes are pinned.
+- UniFace: MIT, Copyright © 2024 Yakhyokhuja Valikhujaev. Installed from the fork `Gitguy268/uniface`, commit `e86d54ab4b779994166e91db7785c2c94d0e788c`, which adds HSEmotion. The face blur follows its rule that strength depends on face size. See `frontend/public/licenses/uniface.txt`.
+- Face details pack: HSEmotion `b2_7` by Andrey Savchenko, Apache-2.0, ONNX conversion at `Lucasgitguy-co/hsemotion-onnx`; its weights were trained on AffectNet, which has its own terms. eDifFIQA-T: MIT. FaceAttribNet from Qualcomm AI Hub Models: BSD-3-Clause. Licenses are in `frontend/public/licenses/`; revisions and hashes are pinned.
 - Real-ESRGAN: BSD-3-Clause, Copyright © 2021 Xintao Wang. The enhancement architecture is adapted from `SRVGGNetCompact`; original license is included in `frontend/public/licenses/real-esrgan.txt`. General/weak-denoise v0.2.5.0 weights are pinned by SHA-256.
 - The optional inference test downloads NASA's public-domain astronaut Eileen Collins image from scikit-image v0.25.2. It is not added to a user's library automatically.
 

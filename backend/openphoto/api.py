@@ -195,7 +195,7 @@ def merge_people(person_id:str,body:Assign):
 @app.get('/api/v1/assets/{asset_id}/faces')
 def asset_faces(asset_id:str):
     store.get_asset(asset_id)
-    values=store.rows('SELECT id,person_id,box FROM faces WHERE asset_id=?',(asset_id,))
+    values=store.rows('SELECT id,person_id,box,emotion,quality,eyes_open FROM faces WHERE asset_id=?',(asset_id,))
     for x in values:x['box']=json.loads(x['box'])
     return values
 @app.patch('/api/v1/faces/{face_id}')

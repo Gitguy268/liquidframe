@@ -26,6 +26,12 @@ def condition(rule,args):
     if field in ['album','person']:
         table,col=('album_assets','album_id') if field=='album' else ('faces','person_id')
         args.append(v);return f'id {"NOT IN" if op in ["is_not","not_contains"] else "IN"} (SELECT asset_id FROM {table} WHERE {col}=?)'
+    if field in ['expression','eyes']:
+        if op not in ['is','is_not']:raise ValueError('Expression and eyes support “is” and “is not”.')
+        if field=='expression':test='emotion=?';args.append(str(v).lower())
+        elif v in ['open','closed']:test='eyes_open'+('>=' if v=='open' else '<')+'.5'
+        else:raise ValueError('Eyes can be open or closed.')
+        return f'id {"NOT IN" if op=="is_not" else "IN"} (SELECT asset_id FROM faces WHERE rejected=0 AND {test})'
     col=FIELDS.get(field)
     if not col:raise ValueError('Unknown smart-album field.')
     if op in ['is','is_not','greater','less','before','after']:
@@ -246,7 +252,7 @@ def duplicate_merge(chosen,winner):
 
 
 def people(include_hidden=False):
-    return store.rows("SELECT p.*,COUNT(DISTINCT r.asset_id) count,COALESCE(p.cover_id,MIN(r.asset_id)) cover FROM people p JOIN (SELECT person_id,asset_id FROM faces WHERE rejected=0 UNION SELECT person_id,asset_id FROM observations WHERE person_id IS NOT NULL) r ON r.person_id=p.id JOIN assets a ON a.id=r.asset_id WHERE "+visibility(alias='a')+("" if include_hidden else " AND p.hidden=0")+" GROUP BY p.id ORDER BY p.favorite DESC,count DESC")
+    return store.rows("SELECT p.*,COUNT(DISTINCT r.asset_id) count,COALESCE(p.cover_id,(SELECT f.asset_id FROM faces f JOIN assets b ON b.id=f.asset_id WHERE f.person_id=p.id AND f.rejected=0 AND f.quality IS NOT NULL AND "+visibility(alias='b')+" ORDER BY f.quality DESC LIMIT 1),MIN(r.asset_id)) cover FROM people p JOIN (SELECT person_id,asset_id FROM faces WHERE rejected=0 UNION SELECT person_id,asset_id FROM observations WHERE person_id IS NOT NULL) r ON r.person_id=p.id JOIN assets a ON a.id=r.asset_id WHERE "+visibility(alias='a')+("" if include_hidden else " AND p.hidden=0")+" GROUP BY p.id ORDER BY p.favorite DESC,count DESC")
 
 HISTORY_TABLES={'roots':{'id','path','name','kind','created'},'albums':{'id','name','created','folder_id','kind','rules','cover_id','sort','position'},'album_folders':{'id','name','parent_id','position'},'album_assets':{'album_id','asset_id','position'},'stacks':{'id','kind','primary_id'},'people':{'id','name','favorite','hidden','feature_less','cover_id','kind','position','group_id'}}
 

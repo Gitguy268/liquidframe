@@ -259,11 +259,35 @@ def face_models():
     d=directory('people')
     return cv2.FaceDetectorYN.create(str(d/'yunet.onnx'),'',(320,320),.85,.3,5000),cv2.FaceRecognizerSF.create(str(d/'sface.onnx'),'')
 
+def detect_faces(bgr):
+    detector,_=face_models();detector.setInputSize((bgr.shape[1],bgr.shape[0]));detected=detector.detect(bgr)[1]
+    return detected if detected is not None else []
+
 def faces(a):
-    detector,recognizer=face_models(); bgr=cv2.cvtColor(a,cv2.COLOR_RGB2BGR);h,w=a.shape[:2]
-    detector.setInputSize((w,h)); detected=detector.detect(bgr)[1]
+    _,recognizer=face_models(); bgr=cv2.cvtColor(a,cv2.COLOR_RGB2BGR);h,w=a.shape[:2]
     result=[]
-    for face in detected if detected is not None else []:
+    for face in detect_faces(bgr):
         feature=recognizer.feature(recognizer.alignCrop(bgr,face))
         result.append(([float(face[0]/w),float(face[1]/h),float(face[2]/w),float(face[3]/h)],normalized(feature)))
+    return result
+
+@functools.lru_cache(maxsize=1)
+def face_detail_models():
+    if not installed('faces'):raise ValueError('Download the Face details model pack first.')
+    import uniface
+    from uniface.attribute import HSEmotion
+    # The pack uses UniFace's file names, so UniFace finds verified files here and downloads nothing.
+    uniface.set_cache_dir(str(directory('faces')));cpu=['CPUExecutionProvider']
+    return HSEmotion(providers=cpu),uniface.EDifFIQA(providers=cpu),uniface.FaceAttribNet(providers=cpu)
+
+def face_details(a):
+    """Box, apparent expression, image quality and eye state of each face."""
+    from uniface.types import Face
+    emotion,quality,state=face_detail_models();bgr=cv2.cvtColor(a,cv2.COLOR_RGB2BGR);h,w=a.shape[:2];result=[]
+    for row in detect_faces(bgr):
+        x,y,bw,bh=map(float,row[:4]);face=Face(bbox=np.array([x,y,x+bw,y+bh],np.float32),confidence=float(row[14]),landmarks=row[4:14].reshape(5,2))
+        eyes=state.predict(bgr,face)
+        result.append({'box':[x/w,y/h,bw/w,bh/h],'emotion':emotion.predict(bgr,face).emotion.lower(),'quality':float(quality.predict(bgr,face.landmarks).score),
+            # Sunglasses hide the eyes, so their state is unknown.
+            'eyes_open':None if eyes.sunglasses>.5 else float(min(eyes.left_eye_open,eyes.right_eye_open))})
     return result

@@ -47,7 +47,7 @@ def validate(parameters):
     total=0
     for stroke in strokes:
         if not isinstance(stroke,dict) or set(stroke)-{'points','radius','erase','feather','mode','source'}:raise ValueError('Invalid retouch stroke.')
-        if stroke.get('mode','blur') not in ['clone','red_eye','blur','pixelate']:raise ValueError('Unknown retouch mode.')
+        if stroke.get('mode','blur') not in ['clone','red_eye','blur','pixelate','face']:raise ValueError('Unknown retouch mode.')
         number(stroke.get('radius',.025),.000001,.5);number(stroke.get('feather',2),0,30)
         points=stroke.get('points',[]);total+=len(points)
         if not points or total>100000:raise ValueError('Use between one and 100,000 retouch points.')
@@ -115,6 +115,8 @@ def apply(rgb,alpha,p,base):
         radius=max(.05,float(vig.get('radius',.35)));soft=max(.01,float(vig.get('softness',.3)))
         rgb*=1-clamp((d-radius)/soft)*float(base.get('vignette',vig.get('amount',0)))/100*.8
     for stroke in p.get('retouch',[]):
+        # Strokes read the image more than once, so without this every stroke would multiply the work of all earlier ones.
+        rgb=rgb.copy_memory()
         mask=paint_mask([stroke],rgb.width,rgb.height,stroke.get('feather',2)).astype(np.float32)
         m=pyvips.Image.new_from_memory(mask.tobytes(),rgb.width,rgb.height,1,'float')
         kind=stroke.get('mode','blur')
@@ -125,6 +127,11 @@ def apply(rgb,alpha,p,base):
             down=rgb.resize(.03);replacement=down.resize(rgb.width/down.width,vscale=rgb.height/down.height,kernel='nearest')
         elif kind=='red_eye':
             r,g,b=rgb[0],rgb[1],rgb[2];red=(r>g*1.3)&(r>b*1.3);replacement=red.ifthenelse((g+b)/2,r).bandjoin([g,b])
+        elif kind=='face':
+            # Like UniFace's BlurFace, the strength follows the face size, so a close-up is hidden as well as a crowd.
+            # Blurring a shrunken copy looks the same and keeps large photos fast.
+            sigma=max(2,float(stroke.get('radius',.025))*min(rgb.width,rgb.height)*.5);shrink=max(1,sigma/4);down=rgb.resize(1/shrink).gaussblur(sigma/shrink)
+            replacement=down.resize(rgb.width/down.width,vscale=rgb.height/down.height,kernel='linear')
         else:replacement=rgb.gaussblur(max(2,min(rgb.width,rgb.height)*.02))
         rgb=rgb*(1-m)+replacement*m
     perspective=p.get('perspective',{})

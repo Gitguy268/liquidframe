@@ -53,6 +53,36 @@ def ocr(asset):
     store.asset_path(asset);store.execute('UPDATE assets SET ocr_text=? WHERE id=?',(value,asset['id']));store.execute('INSERT OR REPLACE INTO ocr_regions VALUES(?,?,?,?)',(asset['id'],asset['revision'],json.dumps(regions),json.dumps(codes)))
     return {'text':value,'regions':regions,'codes':codes}
 
+def overlap(a,b):
+    w=min(a[0]+a[2],b[0]+b[2])-max(a[0],b[0]);h=min(a[1]+a[3],b[1]+b[3])-max(a[1],b[1])
+    if w<=0 or h<=0:return 0
+    return w*h/(a[2]*a[3]+b[2]*b[3]-w*h)
+
+def save_face_details(asset,path):
+    """Describe the known faces. Never adds, removes or regroups them."""
+    known=store.rows('SELECT id,box FROM faces WHERE asset_id=? AND rejected=0',(asset['id'],))
+    if not known:return
+    rgb,_,_=imaging.render(path,{},preview=1024);found=models.face_details(imaging.array(rgb))
+    for face in known:
+        box=json.loads(face['box']);best=max(found,key=lambda f:overlap(box,f['box']),default=None)
+        if best and overlap(box,best['box'])>.3:store.execute('UPDATE faces SET emotion=?,quality=?,eyes_open=? WHERE id=?',(best['emotion'],best['quality'],best['eyes_open'],face['id']))
+
+def face_blur_strokes(asset,recipe):
+    if not models.installed('people'):raise ValueError('Download the People grouping model pack first.')
+    # Retouch works on the last stage before its own crop and rotation, so look for faces in exactly that image.
+    operations=recipe.get('operations') or [];(operations[-1] if operations else recipe)['adjustments']={}
+    rgb,_,_=imaging.render(store.asset_path(asset),recipe,preview=2048);w,h=rgb.width,rgb.height
+    boxes=[f[0] for f in models.faces(imaging.array(rgb))]
+    # Boxes in the catalog are relative to the original, which an AI step may have cropped.
+    if not operations:boxes+=[b for b in (json.loads(r['box']) for r in store.rows('SELECT box FROM faces WHERE asset_id=? AND rejected=0',(asset['id'],))) if all(overlap(b,f)<.3 for f in boxes)]
+    strokes=[]
+    for x,y,bw,bh in boxes:
+        # A capsule around the box with a margin for hair, chin and ears.
+        width,height=bw*w*1.3,bh*h*1.3;cx,cy=(x+bw/2)*w,(y+bh/2)*h;radius=min(width,height)/2;dx,dy=width/2-radius,height/2-radius
+        points=[[min(1,max(0,px/w)),min(1,max(0,py/h))] for px,py in ((cx-dx,cy-dy),(cx+dx,cy+dy))]
+        strokes.append({'mode':'face','points':points,'radius':min(.5,radius/min(w,h)),'feather':2})
+    return strokes
+
 def group_pet(asset,observation):
     vector=observation['vector'];best=None;score=.88
     if vector is None:return None
@@ -69,13 +99,15 @@ def group_pet(asset,observation):
 @jobs.register('extended_analysis')
 def analyze(payload,ctx):
     kinds=payload.get('kinds',[])
-    if set(kinds)-{'semantic','people','duplicates','ocr','pets','curation','video'}:raise ValueError('Unknown analysis type.')
+    if set(kinds)-{'semantic','people','duplicates','ocr','pets','curation','video','face_details'}:raise ValueError('Unknown analysis type.')
+    if 'face_details' in kinds and 'people' not in kinds:kinds=['people',*kinds] # details describe the faces found there
     common=[k for k in kinds if k in ['semantic','people','duplicates']]
     if common:
         from .library import analyze as original
         original({'kinds':common},ctx)
     if 'pets' in kinds:models.ensure('pets',ctx)
     if 'video' in kinds:models.ensure('semantic',ctx)
+    if 'face_details' in kinds:models.ensure('people',ctx);models.ensure('faces',ctx)
     with store.db() as c:c.execute('CREATE TABLE IF NOT EXISTS analysis_state(asset_id TEXT,kind TEXT,revision INTEGER,PRIMARY KEY(asset_id,kind))')
     offset=0;processed=0;errors=[];total=store.one('SELECT COUNT(*) n FROM assets WHERE '+catalog.visibility())['n']
     while True:
@@ -91,6 +123,7 @@ def analyze(payload,ctx):
                     rgb,_,_=imaging.render(path,{},preview=1024);observations=pets(imaging.array(rgb));store.execute("DELETE FROM observations WHERE asset_id=? AND kind IN ('pet','object')",(a['id'],))
                     for o in observations:
                         person=group_pet(a,o);v=o['vector'];store.execute('INSERT INTO observations VALUES(?,?,?,?,?,?,?,?,?)',(store.uid(),a['id'],a['revision'],'pet' if person else 'object',o['label'],json.dumps(o['box']),v.tobytes() if v is not None else None,0,person))
+                if 'face_details' in needed:save_face_details(a,path)
                 if 'video' in needed and a['media_kind']=='video':
                     times=np.linspace(0,max(0,a['duration']-.1),min(600,max(1,int(a['duration']/5))))
                     for t in times:

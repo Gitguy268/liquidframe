@@ -115,7 +115,7 @@ class Export(Strict):
 class Analysis(Strict):
     kinds:list[Literal['semantic','people','duplicates']]=Field(default_factory=lambda:['duplicates'])
     root_id:str|None=None
-class Downloads(Strict): models:list[Literal['background','cleanup','enhance','semantic','people','pets']]
+class Downloads(Strict): models:list[Literal['background','cleanup','enhance','semantic','people','faces','pets']]
 class Favorite(Strict): favorite:bool
 class Assign(Strict): person_id:str|None=None
 class Preset(Name): recipe:Recipe

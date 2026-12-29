@@ -124,6 +124,31 @@
       }
     ]
   },
+  "faces": {
+    "label": "Face details (expression, quality, eyes)",
+    "license": "HSEmotion Apache-2.0; eDifFIQA MIT; FaceAttribNet BSD-3-Clause",
+    "source": "https://huggingface.co/Lucasgitguy-co/hsemotion-onnx; https://github.com/yakhyo/uniface",
+    "files": [
+      {
+        "url": "https://huggingface.co/Lucasgitguy-co/hsemotion-onnx/resolve/493ef4200ebb6c24dcfeb7a127d920cbf377f812/hsemotion_b2_7.onnx",
+        "name": "hsemotion_b2_7.onnx",
+        "sha256": "7863032d8c0c0bc259aa0dd7b8ebf6b607af454e7a0ea82be2b37767914ecd0f",
+        "size": 30774088
+      },
+      {
+        "url": "https://huggingface.co/yakhyo/uniface-weights/resolve/ec6221554255eb07731c5428e599b7f21dc169ec/ediffiqa_t.onnx",
+        "name": "ediffiqa_t.onnx",
+        "sha256": "7a83be63e6583ec5800fa0762e219b65b4b9f1721c4d210bfe2f16c0478832bb",
+        "size": 6901979
+      },
+      {
+        "url": "https://huggingface.co/yakhyo/uniface-weights/resolve/ec6221554255eb07731c5428e599b7f21dc169ec/face_attrib_net.onnx",
+        "name": "face_attrib_net.onnx",
+        "sha256": "1bf7c6453bec2fb28e0830f3a76dceb9ffd020124f87b28da5355940a7bc6e48",
+        "size": 43296036
+      }
+    ]
+  },
   "pets": {
     "label": "Pets & object suggestions",
     "license": "Apache-2.0",
