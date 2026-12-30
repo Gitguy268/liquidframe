@@ -13,7 +13,7 @@ def setup_signature():
 
 def main():
     parser=argparse.ArgumentParser();parser.add_argument('--force',action='store_true');args=parser.parse_args()
-    if sys.version_info<(3,11):raise SystemExit('LiquidFrame requires Python 3.11 or later. Install Python from python.org and run this script with that interpreter.')
+    if not (3,11)<=sys.version_info<(3,15):raise SystemExit('LiquidFrame requires Python 3.11 to 3.14. Install Python from python.org and run this script with that interpreter.')
     env=ROOT/'.venv';python=env/('Scripts/python.exe' if os.name=='nt' else 'bin/python')
     signature=setup_signature()
     marker=env/'openphoto-setup.json'
@@ -23,6 +23,8 @@ def main():
     if not npm:raise SystemExit('Install Node.js LTS from nodejs.org, then run setup again. Node is used only to build the interface.')
     if sys.platform in ['linux','win32']:
         run([str(python),'-m','pip','install','torch>=2.6,<3','--index-url','https://download.pytorch.org/whl/cpu'])
+    # opencv-python replaces the headless build of older installs; both write the same cv2 folder.
+    run([str(python),'-m','pip','uninstall','-y','opencv-python-headless'])
     run([str(python),'-m','pip','install','-e',str(ROOT)])
     subprocess.run([npm,'ci','--ignore-scripts'],cwd=ROOT/'frontend',check=True)
     run([str(python),'scripts/collect_web_licenses.py'])

@@ -90,10 +90,10 @@ def safe_svg(path):
                 raise ValueError('SVG external resources are not allowed.')
     return ET.tostring(root)
 
-def load(path: Path, raw_controls=None, frame=0):
+def load(path: Path, raw_controls=None, frame=0, access='sequential'):
     ext=path.suffix[1:].lower()
     from . import media
-    if ext in media.VIDEO:return load(media.frame(path),raw_controls,frame)
+    if ext in media.VIDEO:return load(media.frame(path),raw_controls,frame,access)
     if ext in RAW:
         import rawpy
         ctrl=raw_controls or {}
@@ -124,7 +124,7 @@ def load(path: Path, raw_controls=None, frame=0):
             pixels=np.asarray(pil.convert('RGBA')).copy()
         im=pyvips.Image.new_from_memory(pixels.tobytes(),pixels.shape[1],pixels.shape[0],4,'uchar').copy(interpretation='srgb')
     try:
-        if im is None: im=pyvips.Image.new_from_buffer(safe_svg(path),'') if ext=='svg' else pyvips.Image.new_from_file(str(path),access='sequential',**({'page':frame} if frame else {}))
+        if im is None: im=pyvips.Image.new_from_buffer(safe_svg(path),'') if ext=='svg' else pyvips.Image.new_from_file(str(path),access=access,**({'page':frame} if frame else {}))
     except pyvips.Error:
         if ext=='svg': raise
         content=command([str(path)+f'[{frame}]','tiff:-'])
@@ -227,20 +227,25 @@ def manual(rgb, alpha, p):
             if alpha is not None: alpha=alpha.flip(direction)
     return rgb,alpha
 
+def access_for(adjustments):
+    # Retouch copies pixels from elsewhere in the photo, which a top-to-bottom decoder cannot serve.
+    return 'random' if (adjustments.get('advanced') or {}).get('retouch') else 'sequential'
+
 def render(path, recipe=None, preview=None):
     recipe=recipe or {}
+    access=access_for(recipe.get('adjustments',{}))
     engine=recipe.get('engine') or {}
     if engine.get('kind')=='darktable' and path.suffix[1:].lower() in RAW:
         from .native import develop
-        rgb,alpha,meta=load(develop(path,engine))
-    else:rgb,alpha,meta=load(path,recipe.get('raw'),recipe.get('frame',0))
+        rgb,alpha,meta=load(develop(path,engine),access=access)
+    else:rgb,alpha,meta=load(path,recipe.get('raw'),recipe.get('frame',0),access)
     if preview and max(rgb.width,rgb.height)>preview:
         scale=preview/max(rgb.width,rgb.height); rgb=rgb.resize(scale)
         if alpha is not None: alpha=alpha.resize(scale)
     rgb,alpha=manual(rgb,alpha,recipe.get('adjustments',{}))
     for op in recipe.get('operations',[]):
         result=store.confined(store.data()/'results',op['result'])
-        rgb,alpha,_=load(result)
+        rgb,alpha,_=load(result,access=access_for(op.get('adjustments',{})))
         if preview and max(rgb.width,rgb.height)>preview:
             scale=preview/max(rgb.width,rgb.height); rgb=rgb.resize(scale)
             if alpha is not None: alpha=alpha.resize(scale)

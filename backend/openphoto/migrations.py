@@ -5,7 +5,7 @@ def apply():
     from . import store
     with store.db() as c:
         version=c.execute('PRAGMA user_version').fetchone()[0]
-        if version>=3:return
+        if version>=4:return
         existing=c.execute('SELECT COUNT(*) FROM assets').fetchone()[0]
     if existing:
         out=store.data()/'backups'/f'catalog-schema-{version}-{int(time.time())}.sqlite3'
@@ -19,7 +19,7 @@ def apply():
         columns('albums',{'folder_id':'TEXT','kind':"TEXT DEFAULT 'album'",'rules':"TEXT DEFAULT '{}'",'cover_id':'TEXT','sort':"TEXT DEFAULT 'newest'",'position':'REAL DEFAULT 0'})
         columns('album_assets',{'position':'REAL DEFAULT 0'})
         columns('people',{'favorite':'INTEGER DEFAULT 0','hidden':'INTEGER DEFAULT 0','feature_less':'INTEGER DEFAULT 0','cover_id':'TEXT','kind':"TEXT DEFAULT 'person'",'position':'REAL DEFAULT 0','group_id':'TEXT'})
-        columns('faces',{'confirmed':'INTEGER DEFAULT 0','rejected':'INTEGER DEFAULT 0'})
+        columns('faces',{'confirmed':'INTEGER DEFAULT 0','rejected':'INTEGER DEFAULT 0','emotion':'TEXT','quality':'REAL','eyes_open':'REAL'})
         columns('jobs',{'private':'INTEGER DEFAULT 0'})
         c.executescript('''
         CREATE INDEX IF NOT EXISTS asset_visibility ON assets(purged,deleted_at,hidden,captured,id);
@@ -49,4 +49,4 @@ def apply():
         ''')
         if not c.execute('SELECT 1 FROM asset_text LIMIT 1').fetchone():c.execute('INSERT INTO asset_text SELECT id,name,title,caption,keywords,ocr_text,place FROM assets')
         c.execute('UPDATE assets SET imported_at=COALESCE(imported_at,?)',(time.time(),))
-        c.execute('PRAGMA user_version=3')
+        c.execute('PRAGMA user_version=4')

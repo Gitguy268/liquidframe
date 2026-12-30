@@ -21,6 +21,7 @@ All five model packs were downloaded from pinned locations and checksum-verified
 | Real-ESRGAN 2× enhancement | 1.08 s | 64×64 input produced 128×128 output |
 | CLIP image/text embedding | 2.01 s | Normalized 512-component embeddings |
 | YuNet/SFace | 0.06 s | A face detected and embedded |
+| HSEmotion, eDifFIQA, FaceAttribNet | 0.83 s | Happy, eyes open, on 29 December 2026 |
 
 An additional small enhancement check used this Mac's MPS GPU successfully (1.44 s). CPU is the default. Automatic acceleration falls back to CPU if inference on the selected GPU fails. GPU failure injection and CUDA testing remain unverified.
 

@@ -5,6 +5,7 @@ from pathlib import Path
 from pydantic import BaseModel,Field
 import json,os,shutil,sqlite3,time
 from . import store,catalog,jobs,media,workspaces,intelligence,deliveries
+from .schemas import SaveRecipe
 router=APIRouter(prefix='/api/v1')
 
 @router.post('/query')
@@ -252,7 +253,7 @@ def ocr(i:str):
 @router.post('/analysis/extended')
 def extended_analysis(body:dict):
     from . import intelligence
-    allowed={'semantic','people','duplicates','ocr','pets','curation','video'}
+    allowed={'semantic','people','duplicates','ocr','pets','curation','video','face_details'}
     if set(body.get('kinds',[]))-allowed:raise ValueError('Unknown analysis kind.')
     return {'job_id':jobs.create('extended_analysis',body)}
 @router.get('/search/suggest')
@@ -454,6 +455,10 @@ def manual_face(i:str,body:dict):
     if person:catalog.authorize_person(person)
     if not person:person=store.uid();store.execute('INSERT INTO people(id,name,created) VALUES(?,?,?)',(person,body.get('name','Unnamed person')[:150],store.now()))
     face=store.uid();store.execute('INSERT INTO faces(id,asset_id,revision,person_id,box,vector,confirmed) VALUES(?,?,?,?,?,?,1)',(face,i,a['revision'],person,json.dumps(box),np.zeros(128,np.float32).tobytes()));return {'id':face,'person_id':person}
+@router.post('/assets/{i}/faces/blur')
+def blur_faces(i:str,body:SaveRecipe):
+    from .intelligence import face_blur_strokes
+    return {'strokes':face_blur_strokes(store.get_asset(i),body.recipe.model_dump(exclude_none=True))}
 @router.get('/assets/{i}/observations')
 def observations(i:str):
     store.get_asset(i);rows=store.rows('SELECT id,label,box,person_id,kind,timestamp FROM observations WHERE asset_id=?',(i,))
